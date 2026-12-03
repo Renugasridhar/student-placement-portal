@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>All Job Applications</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #2563eb;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        .application-card {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        .application-card h2 {
+            color: #2563eb;
+            margin-top: 0;
+        }
+
+        .application-card p {
+            line-height: 1.6;
+        }
+
+        .status {
+            color: green;
+            font-weight: bold;
+        }
+
+        select {
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin-left: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>All Job Applications</h1>
+        <p>View and manage student job applications</p>
+    </header>
+
+    <div class="container">
+
+        <div id="applicationsContainer"></div>
+
+        <a href="admin-dashboard.html" class="back">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+    <script>
+
+        // Update application status
+        // window makes this function available to the HTML button
+        window.updateStatus = async function(applicationId) {
+
+            const status =
+                document.getElementById(
+                    "status-" + applicationId
+                ).value;
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:8081/api/applications/" +
+                    applicationId +
+                    "/status?status=" +
+                    encodeURIComponent(status),
+                    {
+                        method: "PUT"
+                    }
+                );
+
+                if (response.ok) {
+
+                    alert(
+                        "Application status updated successfully!"
+                    );
+
+                    loadApplications();
+
+                } else {
+
+                    const errorMessage =
+                        await response.text();
+
+                    alert(
+                        "Status update failed: " +
+                        errorMessage
+                    );
+                }
+
+            } catch (error) {
+
+                alert(
+                    "Cannot connect to Java server. Please check whether it is running."
+                );
+            }
+        };
+
+
+        // Load all applications
+        async function loadApplications() {
+
+            const container =
+                document.getElementById(
+                    "applicationsContainer"
+                );
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:8081/api/applications"
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Failed to load applications"
+                    );
+                }
+
+                const applications =
+                    await response.json();
+
+                container.innerHTML = "";
+
+                if (applications.length === 0) {
+
+                    container.innerHTML =
+                        '<div class="empty">' +
+                        '<h3>No Applications Yet</h3>' +
+                        '<p>No students have applied for jobs yet.</p>' +
+                        '</div>';
+
+                    return;
+                }
+
+                applications.forEach(function(application) {
+
+                    const applicationCard =
+                        document.createElement("div");
+
+                    applicationCard.className =
+                        "application-card";
+
+                    applicationCard.innerHTML = `
+                        <h2>${application.job.title}</h2>
+
+                        <p>
+                            <strong>Student:</strong>
+                            ${application.student.fullName}
+                        </p>
+
+                        <p>
+                            <strong>Email:</strong>
+                            ${application.student.email}
+                        </p>
+
+                        <p>
+                            <strong>Company:</strong>
+                            ${application.job.company}
+                        </p>
+
+                        <p>
+                            <strong>Current Status:</strong>
+                            <span class="status">
+                                ${application.status}
+                            </span>
+                        </p>
+
+                        <label>Change Status:</label>
+
+                        <select id="status-${application.applicationId}">
+
+                            <option value="Applied"
+                                ${application.status === "Applied" ? "selected" : ""}>
+                                Applied
+                            </option>
+
+                            <option value="Shortlisted"
+                                ${application.status === "Shortlisted" ? "selected" : ""}>
+                                Shortlisted
+                            </option>
+
+                            <option value="Rejected"
+                                ${application.status === "Rejected" ? "selected" : ""}>
+                                Rejected
+                            </option>
+
+                            <option value="Selected"
+                                ${application.status === "Selected" ? "selected" : ""}>
+                                Selected
+                            </option>
+
+                        </select>
+
+                        <button
+                            onclick="updateStatus(${application.applicationId})">
+                            Update Status
+                        </button>
+                    `;
+
+                    container.appendChild(applicationCard);
+                });
+
+            } catch (error) {
+
+                container.innerHTML =
+                    '<div class="empty">' +
+                    '<h3>Error</h3>' +
+                    '<p>Cannot load applications. Please check whether the Java server is running.</p>' +
+                    '</div>';
+            }
+        }
+
+
+        // Check whether admin is logged in
+        const adminData = localStorage.getItem("admin");
+
+        if (!adminData) {
+
+            alert("Please login as admin!");
+            window.location.href = "admin-login.html";
+
+        } else {
+
+            // Load applications when page opens
+            loadApplications();
+        }
+
+    </script>
+
+</body>
+</html>

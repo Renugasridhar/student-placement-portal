@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>My Profile</h1>
+
+        <form id="profileForm">
+
+            <label>Full Name</label>
+            <input type="text" id="name" required>
+
+            <label>Email</label>
+            <input type="email" id="email" required readonly>
+
+            <label>Department</label>
+            <input type="text" id="department" required>
+
+            <label>College Name</label>
+            <input type="text" id="college" required>
+
+            <label>Skills</label>
+            <textarea id="skills" required></textarea>
+
+            <label>Phone Number</label>
+            <input type="tel" id="phone" required>
+
+            <button type="submit">Save Profile</button>
+
+        </form>
+
+        <br>
+
+        <a href="dashboard.html">Back to Dashboard</a>
+
+    </div>
+
+
+    <script>
+
+        // Check whether a student is logged in
+        const studentData = localStorage.getItem("student");
+
+        if (!studentData) {
+
+            alert("Please login first!");
+            window.location.href = "login.html";
+
+        } else {
+
+            // Get logged-in student details
+            const student = JSON.parse(studentData);
+
+            // Display student details
+            document.getElementById("name").value =
+                student.fullName || "";
+
+            document.getElementById("email").value =
+                student.email || "";
+
+            document.getElementById("department").value =
+                student.department || "";
+
+            document.getElementById("college").value =
+                student.college || "";
+
+            document.getElementById("skills").value =
+                student.skills || "";
+
+            document.getElementById("phone").value =
+                student.phone || "";
+
+
+            // Save profile to Java and MySQL
+            document.getElementById("profileForm")
+                .addEventListener("submit", async function(event) {
+
+                    event.preventDefault();
+
+                    const updatedStudent = {
+                        fullName:
+                            document.getElementById("name").value,
+
+                        department:
+                            document.getElementById("department").value,
+
+                        college:
+                            document.getElementById("college").value,
+
+                        skills:
+                            document.getElementById("skills").value,
+
+                        phone:
+                            document.getElementById("phone").value
+                    };
+
+                    try {
+
+                        const response = await fetch(
+                            "http://localhost:8081/api/students/" +
+                            student.studentId + "/profile",
+                            {
+                                method: "PUT",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify(updatedStudent)
+                            }
+                        );
+
+                        if (response.ok) {
+
+                            const result = await response.json();
+
+                            // Update student data in localStorage
+                            localStorage.setItem(
+                                "student",
+                                JSON.stringify(result)
+                            );
+
+                            alert("Profile saved successfully!");
+
+                        } else {
+
+                            const errorMessage =
+                                await response.text();
+
+                            alert(
+                                "Profile update failed: " +
+                                errorMessage
+                            );
+                        }
+
+                    } catch (error) {
+
+                        alert(
+                            "Cannot connect to Java server. Please check whether it is running."
+                        );
+                    }
+                });
+        }
+
+    </script>
+
+</body>
+</html>

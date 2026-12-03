@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Available Jobs</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #2563eb;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        #searchInput {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .job-card {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        .job-card h2 {
+            color: #2563eb;
+            margin-top: 0;
+        }
+
+        .job-card p {
+            line-height: 1.6;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .applied-button {
+            background-color: #16a34a;
+            cursor: not-allowed;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        .message {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>Available Jobs</h1>
+        <p>Explore job opportunities for students</p>
+    </header>
+
+
+    <div class="container">
+
+        <!-- Search Box -->
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by job title, company, or location..."
+        >
+
+        <!-- Jobs will appear here -->
+        <div id="jobsContainer"></div>
+
+        <a href="dashboard.html" class="back">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <script>
+
+        // Check whether a student is logged in
+        const studentData =
+            localStorage.getItem("student");
+
+        if (!studentData) {
+
+            alert("Please login first!");
+
+            window.location.href = "login.html";
+
+        }
+
+
+        // Search jobs
+        function searchJobs() {
+
+            const searchText =
+                document.getElementById("searchInput")
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+            const jobCards =
+                document.querySelectorAll(".job-card");
+
+            let jobsFound = false;
+
+
+            // Remove old "No jobs found" message
+            const oldMessage =
+                document.getElementById("searchMessage");
+
+            if (oldMessage) {
+                oldMessage.remove();
+            }
+
+
+            jobCards.forEach(function(card) {
+
+                const title =
+                    card.dataset.title || "";
+
+                const company =
+                    card.dataset.company || "";
+
+                const location =
+                    card.dataset.location || "";
+
+
+                const searchableText =
+                    (title + " " +
+                    company + " " +
+                    location).toLowerCase();
+
+
+                if (searchableText.includes(searchText)) {
+
+                    card.style.display = "block";
+                    jobsFound = true;
+
+                } else {
+
+                    card.style.display = "none";
+                }
+            });
+
+
+            // Show message when no search results are found
+            if (!jobsFound &&
+                searchText !== "" &&
+                jobCards.length > 0) {
+
+                const message =
+                    document.createElement("div");
+
+                message.id = "searchMessage";
+                message.className = "message";
+
+                message.innerHTML =
+                    "<h3>No jobs found</h3>" +
+                    "<p>Try a different job title, company, or location.</p>";
+
+                document
+                    .getElementById("jobsContainer")
+                    .appendChild(message);
+            }
+        }
+
+
+        // Load jobs from backend
+        async function loadJobs() {
+
+            const container =
+                document.getElementById("jobsContainer");
+
+            try {
+
+                const student =
+                    JSON.parse(
+                        localStorage.getItem("student")
+                    );
+
+
+                // Get all jobs
+                const jobsResponse =
+                    await fetch(
+                        "http://localhost:8081/api/jobs"
+                    );
+
+                if (!jobsResponse.ok) {
+                    throw new Error(
+                        "Failed to load jobs"
+                    );
+                }
+
+                const jobs =
+                    await jobsResponse.json();
+
+
+                // Get applications of logged-in student
+                const applicationsResponse =
+                    await fetch(
+                        "http://localhost:8081/api/applications/student/" +
+                        student.studentId
+                    );
+
+                if (!applicationsResponse.ok) {
+                    throw new Error(
+                        "Failed to load applications"
+                    );
+                }
+
+                const applications =
+                    await applicationsResponse.json();
+
+
+                // Store IDs of jobs already applied for
+                const appliedJobIds =
+                    applications.map(function(application) {
+
+                        return application.job.jobId;
+                    });
+
+
+                // Clear old jobs
+                container.innerHTML = "";
+
+
+                // Check whether jobs exist
+                if (jobs.length === 0) {
+
+                    container.innerHTML = `
+                        <div class="message">
+                            <h3>No Jobs Available</h3>
+                            <p>
+                                Please check again later.
+                            </p>
+                        </div>
+                    `;
+
+                    return;
+                }
+
+
+                // Display each job
+                jobs.forEach(function(job) {
+
+                    const jobCard =
+                        document.createElement("div");
+
+                    jobCard.className =
+                        "job-card";
+
+
+                    // Store job details for search
+                    jobCard.dataset.title =
+                        job.title || "";
+
+                    jobCard.dataset.company =
+                        job.company || "";
+
+                    jobCard.dataset.location =
+                        job.location || "";
+
+
+                    // Check whether student already applied
+                    const alreadyApplied =
+                        appliedJobIds.includes(
+                            job.jobId
+                        );
+
+
+                    let buttonHtml;
+
+
+                    if (alreadyApplied) {
+
+                        buttonHtml = `
+                            <button
+                                class="applied-button"
+                                disabled>
+                                Applied ✓
+                            </button>
+                        `;
+
+                    } else {
+
+                        buttonHtml = `
+                            <button
+                                onclick="applyJob(${job.jobId})">
+                                Apply Now
+                            </button>
+                        `;
+                    }
+
+
+                    jobCard.innerHTML = `
+                        <h2>${job.title}</h2>
+
+                        <p>
+                            <strong>Company:</strong>
+                            ${job.company}
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            ${job.location}
+                        </p>
+
+                        <p>
+                            <strong>Salary:</strong>
+                            ${job.salary}
+                        </p>
+
+                        <p>
+                            <strong>Description:</strong>
+                            ${job.description}
+                        </p>
+
+                        ${buttonHtml}
+                    `;
+
+
+                    container.appendChild(jobCard);
+                });
+
+
+                // Apply current search after jobs load
+                searchJobs();
+
+            } catch (error) {
+
+                console.error(error);
+
+                container.innerHTML = `
+                    <div class="message">
+                        <h3>Error</h3>
+                        <p>
+                            Cannot load jobs. Please check whether
+                            the Java server is running.
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+
+        // Apply for a job
+        async function applyJob(jobId) {
+
+            const studentData =
+                localStorage.getItem("student");
+
+            if (!studentData) {
+
+                alert("Please login first!");
+
+                window.location.href = "login.html";
+
+                return;
+            }
+
+
+            const student =
+                JSON.parse(studentData);
+
+
+            try {
+
+                const response =
+                    await fetch(
+
+                        "http://localhost:8081/api/applications" +
+                        "?studentId=" +
+                        student.studentId +
+                        "&jobId=" +
+                        jobId,
+
+                        {
+                            method: "POST"
+                        }
+                    );
+
+
+                if (response.ok) {
+
+                    alert(
+                        "Application submitted successfully! 🎉"
+                    );
+
+
+                    // Reload jobs to show Applied button
+                    loadJobs();
+
+                } else {
+
+                    const errorMessage =
+                        await response.text();
+
+                    alert(
+                        "Application failed: " +
+                        errorMessage
+                    );
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Cannot connect to Java server. " +
+                    "Please check whether it is running."
+                );
+            }
+        }
+
+
+        // Search while typing
+        document
+            .getElementById("searchInput")
+            .addEventListener(
+                "input",
+                searchJobs
+            );
+
+
+        // Load jobs when page opens
+        loadJobs();
+
+    </script>
+
+</body>
+</html>

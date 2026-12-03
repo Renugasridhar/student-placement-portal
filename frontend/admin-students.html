@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>View Students</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #2563eb;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+        }
+
+        .student-card {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        .student-card h2 {
+            color: #2563eb;
+            margin-top: 0;
+        }
+
+        .student-card p {
+            line-height: 1.6;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>Registered Students</h1>
+        <p>View all students in the placement portal</p>
+    </header>
+
+    <div class="container">
+
+        <!-- Student data will appear here -->
+        <div id="studentsContainer"></div>
+
+        <a href="admin-dashboard.html" class="back">
+            ← Back to Admin Dashboard
+        </a>
+
+    </div>
+
+    <script>
+
+        // Check whether admin is logged in
+        const adminData = localStorage.getItem("admin");
+
+        if (!adminData) {
+
+            alert("Please login as admin!");
+            window.location.href = "admin-login.html";
+
+        } else {
+
+            // Load all students from Java backend
+            async function loadStudents() {
+
+                const container =
+                    document.getElementById("studentsContainer");
+
+                try {
+
+                    const response = await fetch(
+                        "http://localhost:8081/api/students"
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Failed to load students");
+                    }
+
+                    const students = await response.json();
+
+                    container.innerHTML = "";
+
+                    // Check if there are no students
+                    if (students.length === 0) {
+
+                        container.innerHTML =
+                            '<div class="empty"><h3>No Students Found</h3><p>No students have registered yet.</p></div>';
+
+                        return;
+                    }
+
+                    // Display each student
+                    students.forEach(function(student) {
+
+                        const studentCard =
+                            document.createElement("div");
+
+                        studentCard.className =
+                            "student-card";
+
+                        studentCard.innerHTML = `
+                            <h2>${student.fullName}</h2>
+
+                            <p>
+                                <strong>Email:</strong>
+                                ${student.email}
+                            </p>
+
+                            <p>
+                                <strong>Department:</strong>
+                                ${student.department || "Not provided"}
+                            </p>
+
+                            <p>
+                                <strong>College:</strong>
+                                ${student.college || "Not provided"}
+                            </p>
+
+                            <p>
+                                <strong>Skills:</strong>
+                                ${student.skills || "Not provided"}
+                            </p>
+
+                            <p>
+                                <strong>Phone:</strong>
+                                ${student.phone || "Not provided"}
+                            </p>
+                        `;
+
+                        container.appendChild(studentCard);
+                    });
+
+                } catch (error) {
+
+                    container.innerHTML =
+                        '<div class="empty"><h3>Error</h3><p>Cannot load students. Please check whether the Java server is running.</p></div>';
+                }
+            }
+
+            // Load students when the page opens
+            loadStudents();
+        }
+
+    </script>
+
+</body>
+</html>

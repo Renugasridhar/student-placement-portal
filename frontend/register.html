@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="register.css">
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <h1>Student Registration</h1>
+        <p>Create your account to explore placement opportunities.</p>
+
+        <form id="registerForm">
+
+            <label>Full Name</label>
+            <input type="text" id="fullName"
+                   placeholder="Enter your full name" required>
+
+            <label>Email Address</label>
+            <input type="email" id="email"
+                   placeholder="Enter your email" required>
+
+            <label>Phone Number</label>
+            <input type="tel" id="phone"
+                   placeholder="Enter your phone number" required>
+
+            <label>Department</label>
+            <select id="department" required>
+                <option value="">Select Department</option>
+                <option>CSE</option>
+                <option>IT</option>
+                <option>ECE</option>
+                <option>EEE</option>
+                <option>Mechanical</option>
+                <option>Civil</option>
+            </select>
+
+            <label>Password</label>
+            <input type="password" id="password"
+                   placeholder="Create password"
+                   minlength="8" required>
+
+            <button type="submit">Register</button>
+
+        </form>
+
+        <p>Already have an account?
+            <a href="login.html">Login here</a>
+        </p>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("registerForm");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const student = {
+                fullName: document.getElementById("fullName").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                department: document.getElementById("department").value,
+                password: document.getElementById("password").value
+            };
+
+            try {
+                const response = await fetch(
+                    "http://localhost:8081/api/students/register",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(student)
+                    }
+                );
+
+                const result = await response.text();
+
+                if (response.ok) {
+                    alert("Registration successful!");
+                    window.location.href = "login.html";
+                } else {
+                    alert("Registration failed: " + result);
+                }
+
+            } catch (error) {
+                alert("Cannot connect to Java server. Please check whether it is running.");
+            }
+
+        });
+    </script>
+
+</body>
+</html>

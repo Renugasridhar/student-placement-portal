@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Admin Login</h1>
+        <p style="text-align: center;">
+            Login to manage the placement portal
+        </p>
+
+        <form id="adminLoginForm">
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter admin email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <div class="register-link">
+            <a href="admin-register.html">
+                Create a new admin account
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+
+        document.getElementById("adminLoginForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const admin = {
+                    email: document.getElementById("email").value,
+                    password: document.getElementById("password").value
+                };
+
+                try {
+
+                    const response = await fetch(
+                        "http://localhost:8081/api/admin/login",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(admin)
+                        }
+                    );
+
+                    if (response.ok) {
+
+                        const result = await response.json();
+
+                        // Save admin details in browser
+                        localStorage.setItem(
+                            "admin",
+                            JSON.stringify(result)
+                        );
+
+                        alert("Admin login successful!");
+
+                        // Open Admin Dashboard
+                        window.location.href =
+                            "admin-dashboard.html";
+
+                    } else {
+
+                        const errorMessage =
+                            await response.text();
+
+                        alert(
+                            "Login failed: " +
+                            errorMessage
+                        );
+                    }
+
+                } catch (error) {
+
+                    alert(
+                        "Cannot connect to Java server. Please check whether it is running."
+                    );
+                }
+            });
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Ignore database configuration
+src/main/resources/application.properties
+
+# Ignore build files
+target/
+
+# Ignore IDE settings
+.vscode/

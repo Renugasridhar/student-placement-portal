@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            color: #1f2937;
+        }
+
+        /* Header */
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        #logoutButton {
+            color: white;
+            text-decoration: none;
+            background: #1d4ed8;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        #logoutButton:hover {
+            background: #1e40af;
+        }
+
+        /* Welcome Section */
+
+        .welcome {
+            max-width: 1100px;
+            margin: 30px auto 20px;
+            padding: 0 20px;
+        }
+
+        .welcome-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .welcome h2 {
+            margin: 0 0 10px;
+            color: #2563eb;
+        }
+
+        .welcome p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        /* Statistics */
+
+        .statistics {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 12px;
+            color: #374151;
+            font-size: 16px;
+        }
+
+        .stat-card p {
+            margin: 0;
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        /* Dashboard Cards */
+
+        .dashboard-title {
+            max-width: 1100px;
+            margin: 35px auto 10px;
+            padding: 0 20px;
+        }
+
+        .dashboard-title h2 {
+            color: #1f2937;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #2563eb;
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .card p {
+            color: #6b7280;
+            line-height: 1.6;
+            min-height: 50px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        /* Mobile Responsive */
+
+        @media (max-width: 800px) {
+
+            header {
+                padding: 15px 20px;
+            }
+
+            header h1 {
+                font-size: 19px;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .statistics {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-box {
+                padding: 22px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Header -->
+
+    <header>
+
+        <h1>🎓 Student Placement Portal</h1>
+
+        <a href="#" id="logoutButton">
+            Logout
+        </a>
+
+    </header>
+
+
+    <!-- Welcome Section -->
+
+    <div class="welcome">
+
+        <div class="welcome-box">
+
+            <h2 id="welcomeMessage">
+                Welcome, Student!
+            </h2>
+
+            <p>
+                Your career journey starts here. Explore opportunities
+                and track your placement progress.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Dashboard Statistics -->
+
+    <div class="statistics">
+
+        <div class="stat-card">
+
+            <h3>💼 Total Jobs</h3>
+
+            <p id="totalJobs">0</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>📝 Jobs Applied</h3>
+
+            <p id="totalApplied">0</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>⭐ Shortlisted</h3>
+
+            <p id="shortlisted">0</p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h3>🎉 Selected</h3>
+
+            <p id="selected">0</p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Dashboard Options -->
+
+    <div class="dashboard-title">
+
+        <h2>Quick Access</h2>
+
+    </div>
+
+
+    <div class="dashboard">
+
+        <!-- My Profile -->
+
+        <div class="card">
+
+            <h3>👤 My Profile</h3>
+
+            <p>
+                View and update your personal details.
+            </p>
+
+            <a href="profile.html">
+
+                <button type="button">
+                    View Profile
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- Available Jobs -->
+
+        <div class="card">
+
+            <h3>💼 Available Jobs</h3>
+
+            <p>
+                Explore the latest job opportunities and apply.
+            </p>
+
+            <a href="jobs.html">
+
+                <button type="button">
+                    View Jobs
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- Companies -->
+
+        <div class="card">
+
+            <h3>🏢 Companies</h3>
+
+            <p>
+                Check companies participating in the placement portal.
+            </p>
+
+            <a href="companies.html">
+
+                <button type="button">
+                    View Companies
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- Application Status -->
+
+        <div class="card">
+
+            <h3>📋 Application Status</h3>
+
+            <p>
+                Track the status of your job applications.
+            </p>
+
+            <a href="status.html">
+
+                <button type="button">
+                    Check Status
+                </button>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Check whether a student is logged in
+
+        const studentData =
+            localStorage.getItem("student");
+
+
+        if (studentData) {
+
+            const student =
+                JSON.parse(studentData);
+
+
+            // Display student's name
+
+            document.getElementById(
+                "welcomeMessage"
+            ).textContent =
+                "Welcome, " +
+                student.fullName +
+                "! 👋";
+
+
+            // Load dashboard statistics
+
+            loadStatistics(student.studentId);
+
+        } else {
+
+            // If nobody is logged in, go to login page
+
+            window.location.href =
+                "login.html";
+        }
+
+
+        // Load statistics from Java backend
+
+        async function loadStatistics(studentId) {
+
+            try {
+
+                // Get all available jobs
+
+                const jobsResponse =
+                    await fetch(
+                        "http://localhost:8081/api/jobs"
+                    );
+
+                const jobs =
+                    await jobsResponse.json();
+
+
+                // Get student's applications
+
+                const applicationsResponse =
+                    await fetch(
+                        "http://localhost:8081/api/applications/student/" +
+                        studentId
+                    );
+
+                const applications =
+                    await applicationsResponse.json();
+
+
+                // Calculate statistics
+
+                const totalJobs =
+                    jobs.length;
+
+
+                const totalApplied =
+                    applications.length;
+
+
+                const shortlisted =
+                    applications.filter(
+                        function(application) {
+
+                            return application.status ===
+                                "Shortlisted";
+
+                        }
+                    ).length;
+
+
+                const selected =
+                    applications.filter(
+                        function(application) {
+
+                            return application.status ===
+                                "Selected";
+
+                        }
+                    ).length;
+
+
+                // Display statistics
+
+                document.getElementById(
+                    "totalJobs"
+                ).textContent =
+                    totalJobs;
+
+
+                document.getElementById(
+                    "totalApplied"
+                ).textContent =
+                    totalApplied;
+
+
+                document.getElementById(
+                    "shortlisted"
+                ).textContent =
+                    shortlisted;
+
+
+                document.getElementById(
+                    "selected"
+                ).textContent =
+                    selected;
+
+            } catch (error) {
+
+                console.error(
+                    "Cannot load dashboard statistics:",
+                    error
+                );
+            }
+        }
+
+
+        // Logout function
+
+        document.getElementById("logoutButton")
+            .addEventListener(
+                "click",
+                function(event) {
+
+                    event.preventDefault();
+
+
+                    // Remove logged-in student data
+
+                    localStorage.removeItem(
+                        "student"
+                    );
+
+
+                    alert(
+                        "Logged out successfully!"
+                    );
+
+
+                    // Go to login page
+
+                    window.location.href =
+                        "login.html";
+
+                }
+            );
+
+    </script>
+
+</body>
+
+</html>

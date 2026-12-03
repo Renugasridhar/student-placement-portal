@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Companies</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #2563eb;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .company-card {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        .company-card h2 {
+            color: #2563eb;
+        }
+
+        .company-card p {
+            line-height: 1.6;
+        }
+
+        .website-link {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>Companies</h1>
+        <p>Explore companies visiting our college</p>
+    </header>
+
+    <div class="container">
+
+        <!-- Companies from MySQL will appear here -->
+        <div id="companiesContainer"></div>
+
+        <a href="dashboard.html" class="back">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <script>
+
+        // Check whether a student is logged in
+        const studentData = localStorage.getItem("student");
+
+        if (!studentData) {
+
+            alert("Please login first!");
+
+            window.location.href = "login.html";
+
+        } else {
+
+            // Load companies from Java backend
+            async function loadCompanies() {
+
+                const container =
+                    document.getElementById("companiesContainer");
+
+                try {
+
+                    const response = await fetch(
+                        "http://localhost:8081/api/companies"
+                    );
+
+                    const companies = await response.json();
+
+                    container.innerHTML = "";
+
+                    // Check if there are no companies
+                    if (companies.length === 0) {
+
+                        container.innerHTML =
+                            '<div class="empty"><h3>No Companies Available</h3><p>No company information is available right now.</p></div>';
+
+                        return;
+                    }
+
+                    // Display each company
+                    companies.forEach(function(company) {
+
+                        const companyCard =
+                            document.createElement("div");
+
+                        companyCard.className =
+                            "company-card";
+
+                        companyCard.innerHTML = `
+                            <h2>${company.name}</h2>
+
+                            <p>
+                                <strong>Location:</strong>
+                                ${company.location}
+                            </p>
+
+                            <p>
+                                <strong>About:</strong>
+                                ${company.description}
+                            </p>
+
+                            <p>
+                                <strong>Website:</strong>
+                                <a class="website-link"
+                                   href="${company.website}"
+                                   target="_blank">
+                                    Visit Website
+                                </a>
+                            </p>
+                        `;
+
+                        container.appendChild(companyCard);
+
+                    });
+
+                } catch (error) {
+
+                    container.innerHTML =
+                        '<div class="empty"><h3>Error</h3><p>Cannot load companies. Please check whether the Java server is running.</p></div>';
+                }
+            }
+
+
+            // Load companies when the page opens
+            loadCompanies();
+        }
+
+    </script>
+
+</body>
+</html>
